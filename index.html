@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gurt GIF animation</title>
+  <style>
+    :root{
+      --bg: #0b0b0b;
+      --track-height: 110px;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      background:var(--bg);
+      font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      overflow:hidden;
+    }
+
+    /* container to hold moving tracks */
+    .stage{
+      position:relative;
+      width:100%;
+      height:100vh;
+    }
+
+    .track{
+      position:absolute;
+      left:0; right:0;
+      height:var(--track-height);
+      overflow:hidden;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+    }
+
+    /* the moving element */
+    .runner{
+      position:relative; /* so transform affects it alone */
+      will-change:transform,opacity;
+      display:inline-block;
+      transform-origin:center center;
+    }
+
+    .runner img{
+      display:block;
+      height:90px; /* adjust size */
+      width:auto;
+      user-drag:none;
+      user-select:none;
+      -webkit-user-drag:none;
+      -webkit-user-select:none;
+      pointer-events:none;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.6));
+    }
+
+    /* slide animations from left->right and right->left with slight spin */
+    @keyframes slide-rt {
+      0%   { transform: translateX(-140%) rotate(-18deg) scale(0.95); opacity:0 }
+      8%   { opacity:1 }
+      45%  { transform: translateX(10%) rotate(-6deg) scale(1) }
+      55%  { transform: translateX(50%) rotate(6deg) scale(1.02) }
+      92%  { opacity:1 }
+      100% { transform: translateX(160%) rotate(18deg) scale(0.95); opacity:0 }
+    }
+
+    @keyframes slide-lt {
+      0%   { transform: translateX(140%) rotate(18deg) scale(0.95); opacity:0 }
+      8%   { opacity:1 }
+      45%  { transform: translateX(-10%) rotate(6deg) scale(1) }
+      55%  { transform: translateX(-50%) rotate(-6deg) scale(1.02) }
+      92%  { opacity:1 }
+      100% { transform: translateX(-160%) rotate(-18deg) scale(0.95); opacity:0 }
+    }
+
+    /* small variance spin for some runners */
+    @keyframes tiny-spin {
+      0%{ transform: rotate(0deg) }
+      50%{ transform: rotate(6deg) }
+      100%{ transform: rotate(0deg) }
+    }
+
+    /* pulsating center image */
+    @keyframes pulse {
+      0% { transform: translate(-50%,-50%) scale(0.98); opacity:0.9 }
+      50% { transform: translate(-50%,-50%) scale(1.12); opacity:1 }
+      100% { transform: translate(-50%,-50%) scale(0.98); opacity:0.9 }
+    }
+
+    /* helpers to apply animation with CSS variables */
+    .animate-rt{ animation: slide-rt var(--dur,6s) linear var(--delay,0s) infinite; }
+    .animate-lt{ animation: slide-lt var(--dur,6s) linear var(--delay,0s) infinite; }
+
+    /* add a small independent spin to some runners */
+    .spin-slow{ animation: slide-rt var(--dur,7.2s) linear var(--delay,0s) infinite, tiny-spin calc(var(--dur,7.2s) * 0.5) ease-in-out calc(var(--delay,0s) + 0.2s) infinite; }
+    .spin-rev{ animation-direction:reverse; }
+
+    /* center pulsating gif */
+    .center{
+      position:absolute;
+      left:50%; top:50%; transform:translate(-50%,-50%);
+      z-index:40;
+      pointer-events:none;
+      will-change:transform,opacity;
+      text-align:center;
+    }
+
+    .center img{ height:170px; width:auto; animation: pulse 1.6s ease-in-out infinite; }
+
+    /* place tracks at different heights */
+    .t1{ top:8vh }
+    .t2{ top:22vh }
+    .t3{ top:36vh }
+    .t4{ top:50vh }
+    .t5{ top:64vh }
+    .t6{ top:78vh }
+
+    /* small responsiveness */
+    @media (max-width:600px){
+      :root{ --track-height:86px }
+      .runner img{ height:64px }
+      .center img{ height:120px }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+
+    <!-- multiple tracks. Each runner uses CSS variables to alter duration, delay and direction -->
+    <div class="track t1">
+      <div class="runner animate-rt" style="--dur:6.4s; --delay:0s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <div class="track t2">
+      <div class="runner animate-lt spin-slow" style="--dur:7.2s; --delay:0.9s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <div class="track t3">
+      <div class="runner animate-rt" style="--dur:5.5s; --delay:1.4s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <div class="track t4">
+      <div class="runner animate-lt" style="--dur:6.0s; --delay:0.3s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <div class="track t5">
+      <div class="runner animate-rt spin-slow" style="--dur:8.2s; --delay:0.6s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <div class="track t6">
+      <div class="runner animate-lt" style="--dur:5.8s; --delay:1.0s;">
+        <img src="gurt.gif" alt="gurt">
+      </div>
+    </div>
+
+    <!-- center pulsating GIF -->
+    <div class="center">
+      <img src="gurt.gif" alt="gurt center">
+    </div>
+
+  </div>
+</body>
+</html>
